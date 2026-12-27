@@ -25,12 +25,14 @@
 
 <main id="main">
 <div class="intro"><div><h1>Little World<span>.</span></h1>
-<p data-id="Jelajahi studio, kenali tim, atau susun rencana proyek Anda.">Explore the studio, meet the team or plan your next project.</p></div>
+<p data-id="Jelajahi studio, kenali tim, atau rencanakan proyek Anda.">Explore the studio, meet the team or plan your next project.</p></div>
 <a class="primary" href="#work-orders" data-id="Buat laporan ↓">Create a report ↓</a></div>
 <div class="office">
 <section aria-label="Interactive office" data-label="Studio interaktif" class="window">
 <div class="bar"><b id="clock"></b><span id="mood"></span><b id="coin"></b></div>
-<canvas id="world" width="1100" height="720" aria-label="Office simulation. Select characters under Crew and open desks under Projects." data-label="Simulasi studio. Pilih karakter di bagian Tim dan buka meja di bagian Proyek.">Use Crew and Projects below.</canvas>
+<div id="map"><canvas id="world" width="1100" height="720" aria-label="Office simulation. Select characters under Crew and open desks under Projects." data-label="Simulasi studio. Pilih karakter di bagian Tim dan buka meja di bagian Proyek.">Use Crew and Projects below.</canvas></div>
+<button id="zoom" type="button" aria-controls="map" aria-expanded="false">Enlarge office</button>
+<p id="pan-note" hidden data-id="Geser tampilan untuk menjelajahi studio.">Swipe to explore the office.</p>
 <div class="controls"><div role="group" aria-label="Simulation speed" data-label="Kecepatan simulasi"><button data-speed="0" data-id="Jeda">Pause</button><button data-speed="1">1×</button><button data-speed="3">3×</button></div>
 <button id="download" data-id="Simpan studio ↓">Save office ↓</button><button id="restore" data-id="Muat studio ↑">Load office ↑</button><input hidden id="backup" type="file" accept=".json,application/json"></div>
 <p id="storage" role="status"></p></section>
@@ -40,12 +42,12 @@
 <div id="agent-console">
 <h3 id="agent-title">Nova</h3><p id="agent-role"></p>
 <div class="meter"><span data-id="Energi">Energy</span><div><div id="energy-fill"></div></div><b id="energy"></b></div>
-<label for="task" data-id="Pilih meja">Choose a desk</label><select id="task"></select>
+<label for="task" data-id="Pilih meja tujuan">Choose a desk</label><select id="task"></select>
 <button class="primary" id="assign" data-id="Kirim ke meja →">Send to desk →</button>
 <p id="task-status" role="status"></p></div>
 <details><summary data-id="Riwayat kegiatan">Office log</summary><ol id="log"></ol></details></aside>
 </div>
-<p class="tip" data-id="Pilih anggota tim dan meja tujuan untuk mendapat koin virtual. Buka meja untuk melihat proyeknya di tab baru.">Choose a team member and a desk to earn virtual coins. Open a desk to see its project in a new tab.</p>
+<p class="tip" data-id="Pilih anggota tim dan meja tujuan untuk mendapat koin virtual. Ketuk meja untuk membuka proyek di tab baru.">Choose a team member and a desk to earn virtual coins. Open a desk to see its project in a new tab.</p>
 <section id="work-orders">
 <span class="index">01 / Studio</span><h2 data-id="Buat laporan">Create a report</h2>
 <div class="pair">

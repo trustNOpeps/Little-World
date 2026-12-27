@@ -54,7 +54,7 @@ theme.onclick=()=>{
 };
 
 const roles={
- nova:'Pengembangan produk',byte:'Teknik',miso:'Kreatif',luna:'Penyunting buku',rio:'Koordinator busana',sage:'Perencana produksi',kai:'Asisten riset',cleo:'Penyunting konten',remy:'Kendali mutu'
+ nova:'Periset produk',byte:'Asisten teknik',miso:'Penulis kreatif',luna:'Penyunting buku',rio:'Koordinator busana',sage:'Perencana produksi',kai:'Asisten riset',cleo:'Penyunting konten',remy:'Pemeriksa mutu'
 };
 const desks={
  books:['Penerbitan','Berpikir di Era AI · Cuplikan buku'],
@@ -62,20 +62,21 @@ const desks={
  studio:['Studio kreatif','Pixel Pad'],lab:['Laboratorium teknik','Tensile Desk'],
  market:['Pengembangan produk','Request Desk'],gallery:['Studi kasus','Kumpulan konsep proyek']
 };
+const englishVisits={editorial:'Publishing',collection:'Apparel',explore:'Creative studio',measure:'Engineering lab',organize:'Product workshop',research:'Case studies'};
 const visits={editorial:'Meja penerbitan',collection:'Meja busana',explore:'Studio kreatif',measure:'Laboratorium teknik',organize:'Pengembangan produk',research:'Studi kasus'};
 const periods={'Resting at home':'Waktu istirahat','Morning studio shift':'Sesi pagi','Lunch break':'Istirahat siang','Afternoon projects':'Sesi siang','Free time':'Waktu luang'};
 export const role=a=>tr(a.role,roles[a.id]);
 export const placeName=p=>tr(p.name,desks[p.id][0]);
 export const subtitle=p=>tr(p.subtitle,desks[p.id][1]);
-export const visit=t=>tr(t.title,visits[t.id]);
+export const visit=t=>tr(englishVisits[t.id],visits[t.id]);
 export const period=value=>tr(value,periods[value]||value);
 export function logText(line,tasks,places){
  if(line==='Welcome to Little World. Every agent here is a scripted simulation.')return tr('Studio opened.','Studio dibuka.');
  for(const task of tasks){
   const start=' accepted: '+task.title+'.';
   const end=' finished '+task.title+' (+'+task.points+' fictional coins).';
-  if(line.endsWith(start))return line.slice(0,-start.length)+tr(' started a visit · ',' berangkat ke ')+visit(task);
-  if(line.endsWith(end))return line.slice(0,-end.length)+tr(' completed a visit · ',' selesai berkunjung ke ')+visit(task)+' (+'+task.points+tr(' coins)',' koin)');
+  if(line.endsWith(start))return line.slice(0,-start.length)+tr(' is heading to ',' menuju ')+visit(task);
+  if(line.endsWith(end))return line.slice(0,-end.length)+tr(' visited ',' selesai berkunjung ke ')+visit(task)+' (+'+task.points+tr(' coins)',' koin)');
  }
  if(line.startsWith('Selected '))return tr(line,line.slice(9,-1)+' dipilih.');
  for(const p of places)if(line==='Opened desk: '+p.name+'.')return tr(line,'Membuka '+placeName(p)+'.');

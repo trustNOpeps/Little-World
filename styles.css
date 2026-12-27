@@ -140,3 +140,12 @@ nav a:hover,.source:hover{text-underline-offset:4px}
  .bar{font-size:13px}
 }
 @media(max-width:360px){.brand svg{display:none}}
+
+#zoom,#pan-note{display:none}
+@media(max-width:700px){
+ #map{overflow:auto;overscroll-behavior-x:contain}
+ #map.enlarged{height:min(46vh,390px)}
+ #map.enlarged #world{width:950px;max-width:none;touch-action:pan-x pan-y pinch-zoom}
+ #zoom{display:block;margin:10px 10px 0;width:calc(100% - 20px)}
+ #pan-note:not([hidden]){display:block;font-size:14px;padding:8px 12px 0}
+}

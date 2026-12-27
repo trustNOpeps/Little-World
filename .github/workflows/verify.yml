@@ -16,6 +16,7 @@ jobs:
       - run: |
           for file in *.mjs; do node --check "$file"; done
           node --test core.test.mjs
+          node build.mjs
       - run: npm install --ignore-scripts --no-save --no-package-lock playwright-core@1.56.1 axe-core@4.10.3
       - run: |
           python3 -m http.server 8070 --bind 127.0.0.1 &

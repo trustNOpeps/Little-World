@@ -68,7 +68,7 @@ const uniforms=[
   ['#403239','#654e43','#996447','#bd835e','#ac6c51'],
   ['#473a44','#736361','#e3ac8d','#f8ceaf','#657d62']
 ];
-function person(x,y,color,name,variant,selected,pose='stand',mirror=false){
+function person(x,y,color,variant,selected,pose='stand',mirror=false){
   const p=iso(x,y),idx=variant%uniforms.length,[hair,light,shade,skin,seam]=uniforms[idx];
   const palette={o:'#3e3943',h:hair,H:light,s:skin,t:shade,k:shade,n:shade,C:color,c:seam,S:'#efe8d3',a:seam,d:'#40505a',D:'#536374',b:'#4a4245'};
   ctx.save();ctx.translate(Math.round(p.x),Math.round(p.y));
@@ -145,7 +145,7 @@ function floor(){
   people.forEach((a,i)=>{
     const working=activity?.agent===a.id;
     const [x,y]=working?[a.info.work[0],a.info.work[1]+1]:[a.x,a.y];
-    put(x,y+.15,()=>{person(x,y,a.info.color,a.info.name,AGENTS.indexOf(a.info),a.id===world.selected,working?'desk':a.task?'walk':'stand');
+    put(x,y+.15,()=>{person(x,y,a.info.color,AGENTS.indexOf(a.info),a.id===world.selected,working?'desk':a.task?'walk':'stand');
     if(working){
       const p=iso(x,y),beat=Math.floor(frame/4)%2;
       rect(p.x-10,p.y-67,20,6,'#2c2443');
@@ -193,7 +193,7 @@ const buttons=AGENTS.map((info,i)=>{
   const original=ctx;
   ctx=avatar.getContext('2d');
   ctx.translate(21-origin.x,49-origin.y);
-  person(0,0,info.color,'',i,false,'stand');
+  person(0,0,info.color,i,false,'stand');
   ctx=original;
   button.lastChild.textContent=info.name;
   button.onclick=()=>{world.selected=info.id;persist();renderUI()};
@@ -274,11 +274,34 @@ document.addEventListener('languagechange',()=>{
  TASKS.forEach((t,i)=>select.options[i].textContent=visit(t));
  buttons.forEach((b,i)=>b.title=role(AGENTS[i]));
  lastLog='';
+ $('#storage').textContent='';
  drawCards();
  renderUI();
 });
 renderUI();
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+const map=$('#map'),zoom=$('#zoom');
+const compact=matchMedia('(max-width:700px)');
+function updateZoomLabel(){
+ zoom.textContent=map.classList.contains('enlarged')?tr('Show full office','Tampilkan seluruh studio'):tr('Enlarge office','Perbesar studio');
+}
+updateZoomLabel();
+document.addEventListener('languagechange',updateZoomLabel);
+function zoomOffice(enabled){
+ map.classList.toggle('enlarged',enabled);
+ zoom.setAttribute('aria-expanded',String(enabled));
+ updateZoomLabel();
+ $('#pan-note').hidden=!enabled;
+ if(enabled){
+  const a=world.agents.find(agent=>agent.id===world.selected);
+  const point=iso(a.x,a.y);
+  map.scrollLeft=point.x*canvas.clientWidth/canvas.width-map.clientWidth/2;
+  map.scrollTop=point.y*canvas.clientHeight/canvas.height-map.clientHeight/2-30;
+ }
+ floor();
+}
+zoom.onclick=()=>zoomOffice(!map.classList.contains('enlarged'));
+compact.addEventListener('change',()=>zoomOffice(false));
 window.addEventListener('resize',floor);
 let cycles=0,lastActivity=null;
 setInterval(()=>{

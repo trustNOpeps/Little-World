@@ -13,7 +13,7 @@ function showMode(){
  note.textContent=ai
   ?tr('The first run downloads about 786 MB from jsDelivr and Hugging Face. Avoid confidential details. Processing stops after 45 seconds without progress or 4 minutes in total.','Saat pertama digunakan, model mengunduh sekitar 786 MB dari jsDelivr dan Hugging Face. Hindari data rahasia. Proses berhenti setelah 45 detik tanpa kemajuan atau maksimal 4 menit.')
   :budget?tr('Enter one item per line. Separate the name, quantity and unit price with |. Use whole rupiah without punctuation.','Tulis satu barang per baris. Pisahkan nama, jumlah, dan harga satuan dengan tanda |. Tulis nilai rupiah tanpa titik atau koma.')
-  :captions?tr('Start with a topic or a product name. You’ll get three editable caption templates.','Mulai dengan topik atau nama produk. Anda akan mendapat tiga contoh teks yang bisa disunting.')
+  :captions?tr('Use the first line for your topic or product name. You’ll get three caption ideas.','Tulis topik atau nama produk di baris pertama untuk mendapatkan tiga ide teks unggahan.')
   :tr('Describe the goal, audience and due date. We’ll add a checklist you can edit.','Tuliskan tujuan, sasaran, dan tenggat proyek. Anda bisa menyesuaikan daftar tugas yang dihasilkan.');
  brief.placeholder=budget?tr('Samples | 3 | 95000\nPackaging | 3 | 12000','Sampel | 3 | 95000\nKemasan | 3 | 12000')
   :captions?tr('Summer collection','Koleksi musim panas'):tr('Example: Prepare a book preview for students by Friday.','Contoh: Siapkan cuplikan buku untuk mahasiswa sebelum Jumat.');
@@ -21,6 +21,7 @@ function showMode(){
 }
 document.addEventListener('languagechange',()=>{
  showMode();
+ if(busy)status.textContent=tr('Preparing the draft…','Menyiapkan draf…');
  if(brief.hasAttribute('aria-invalid'))validateAgain();
  if(!busy)status.textContent=notes?tr('Report available.','Laporan tersedia.'):'';
 });

@@ -7,3 +7,4 @@ playwright-report/
 *.log
 little-world-state*.json
 office-report*.md
+dist/

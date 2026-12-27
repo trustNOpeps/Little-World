@@ -19,7 +19,6 @@ try {
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   assert.ok(await el('button:visible,select,textarea').evaluateAll(xs=>xs.every(x=>x.getBoundingClientRect().height>=44)));
   await page.screenshot({path:'test-results/'+width+'.png',fullPage:true});
-  if(width===1366)console.log('LIGHT '+(await page.screenshot({type:'jpeg',quality:52})).toString('base64'));
   const layout=await page.evaluate(()=>{
    const box=selector=>{
     const {x,y,width,height}=document.querySelector(selector).getBoundingClientRect();
@@ -52,7 +51,7 @@ try {
   await el('#task').selectOption('measure');
   await press('#assign');
   assert.ok(await el('#assign').isDisabled());
-  assert.match(await el('#task-status').innerText(),/Paused.*engineering/);
+  assert.match(await el('#task-status').innerText(),/Paused.*Engineering/);
   const download=async s=>{
    const [file]=await Promise.all([page.waitForEvent('download'),press(s)]);
    return readFile(await file.path(),'utf8');
@@ -101,7 +100,7 @@ try {
   await page.reload();
   assert.equal(await el('html').getAttribute('lang'),'id');
   assert.equal(await el('html').getAttribute('data-theme'),'dark');
-  assert.equal(await el('#agent-role').innerText(),'Teknik');
+  assert.equal(await el('#agent-role').innerText(),'Asisten teknik');
   assert.equal(await el('#assign').innerText(),'Kirim ke meja →');
   await el('#mode').selectOption('budget');
   await input.fill('Kaos | 0 | 25000');await press(submit);
@@ -110,9 +109,12 @@ try {
   assert.match(await out.inputValue(),/Anggaran[\s\S]+50\.000/);
   await page.evaluate(()=>window.scrollTo(0,0));
   await page.screenshot({path:'test-results/id-dark-'+width+'.png',fullPage:true});
-  if(width===1366||width===375){
-   const jpg=await page.screenshot({type:'jpeg',quality:52});
-   console.log('PREVIEW'+width+' '+jpg.toString('base64'));
+  if(width<=700){
+   await press('#zoom');
+   assert.ok(await el('#map').evaluate(x=>x.scrollWidth>x.clientWidth&&x.scrollLeft>0));
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+   await press('#zoom');
+   assert.ok(await el('#map').evaluate(x=>x.scrollWidth===x.clientWidth));
   }
   await page.addScriptTag({path:'node_modules/axe-core/axe.min.js'});
   for(const [lang,dark] of [['id',true],['en',true],['id',false]]){
@@ -130,5 +132,15 @@ try {
   console.log('Verified',width,height);
   await page.close();
  }
+ const portable=await browser.newPage({locale:'id-ID',colorScheme:'dark'});
+ portable.on('pageerror',e=>errors.push(e.message));
+ await portable.goto('http://127.0.0.1:8070/dist/Little-World-Studio.html');
+ assert.equal(await portable.locator('[data-agent]').count(),9);
+ assert.equal(await portable.locator('html').getAttribute('lang'),'id');
+ assert.equal(await portable.locator('html').getAttribute('data-theme'),'dark');
+ await portable.fill('#brief','Lokakarya');
+ await portable.click('#job-form button[type=submit]');
+ assert.match(await portable.inputValue('#job-output'),/Rencana proyek/);
+ console.log('Portable HTML verified');
  assert.deepEqual(errors,[]);
 } finally {await browser.close()}
