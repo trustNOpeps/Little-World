@@ -1,5 +1,5 @@
 // All surfaces are drawn on the same tile grid as the clickable desks.
-export function roomShell(ctx,iso){
+export function roomShell(ctx,iso,dark=false){
   const surface=(points,fill,stroke)=>{
     ctx.beginPath();
     points.forEach(([x,y,z],i)=>{const p=iso(x,y,z);if(i)ctx.lineTo(p.x,p.y);else ctx.moveTo(p.x,p.y);});
@@ -10,19 +10,19 @@ export function roomShell(ctx,iso){
     const coords=(n,z)=>axis==='x'?[n,-.5,z]:[-.5,n,z];
     surface([coords(start,low),coords(end,low),coords(end,high),coords(start,high)],fill);
   };
-  ctx.fillStyle='#dcd9fc';ctx.fillRect(0,0,1100,720);
+  ctx.fillStyle=dark?'#30334c':'#dcd9fc';ctx.fillRect(0,0,1100,720);
   for(let x=-14;x<36;x++)for(let y=-14;y<36;y++){
     if((x+y)%3!==0)continue;
-    surface([[x,y,0],[x+1,y,0],[x+1,y+1,0],[x,y+1,0]],'#d4d1f8');
+    surface([[x,y,0],[x+1,y,0],[x+1,y+1,0],[x,y+1,0]],dark?'#353953':'#d4d1f8');
   }
   surface([[-.5,10.5,0],[15.5,10.5,0],[15.5,10.5,-15],[-.5,10.5,-15]],'#776da6');
   surface([[15.5,-.5,0],[15.5,10.5,0],[15.5,10.5,-15],[15.5,-.5,-15]],'#524a80');
   for(let x=0;x<16;x++)for(let y=0;y<11;y++){
-    const plank=['#e7e5f0','#f4f2fa','#eeedf7','#e9e8f4'][(x*13+y*7)%4];
-    surface([[x-.5,y-.5,0],[x+.5,y-.5,0],[x+.5,y+.5,0],[x-.5,y+.5,0]],plank,'#d8d6e7');
+    const plank=(dark?['#6d708b','#757895','#70748f','#787995']:['#e7e5f0','#f4f2fa','#eeedf7','#e9e8f4'])[(x*13+y*7)%4];
+    surface([[x-.5,y-.5,0],[x+.5,y-.5,0],[x+.5,y+.5,0],[x-.5,y+.5,0]],plank,dark?'#60647f':'#d8d6e7');
   }
   for(const [axis,end] of [['x',15.5],['y',10.5]]){
-    wall(axis,-.5,end,0,128,axis==='x'?'#b8b5d9':'#e5e5fa');
+    wall(axis,-.5,end,0,128,dark?(axis==='x'?'#68678b':'#9292b5'):(axis==='x'?'#b8b5d9':'#e5e5fa'));
     wall(axis,-.5,end,0,12,'#74635d');wall(axis,-.5,end,125,133,'#695660');
     for(let n=0;n<end;n+=.65)wall(axis,n,n+.035,16,43,'#aca397');
     wall(axis,-.5,end,43,47,'#a69b90');

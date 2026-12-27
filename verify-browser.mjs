@@ -19,6 +19,7 @@ try {
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   assert.ok(await el('button:visible,select,textarea').evaluateAll(xs=>xs.every(x=>x.getBoundingClientRect().height>=44)));
   await page.screenshot({path:'test-results/'+width+'.png',fullPage:true});
+  if(width===1366)console.log('LIGHT '+(await page.screenshot({type:'jpeg',quality:52})).toString('base64'));
   const layout=await page.evaluate(()=>{
    const box=selector=>{
     const {x,y,width,height}=document.querySelector(selector).getBoundingClientRect();
@@ -95,6 +96,37 @@ try {
   await press('#clear-work');await page.reload();
   assert.equal(await out.inputValue(),'');
   assert.equal(await el('#agent-title').innerText(),'Byte');
+  await el('#language').selectOption('id');
+  await press('#theme');
+  await page.reload();
+  assert.equal(await el('html').getAttribute('lang'),'id');
+  assert.equal(await el('html').getAttribute('data-theme'),'dark');
+  assert.equal(await el('#agent-role').innerText(),'Teknik');
+  assert.equal(await el('#assign').innerText(),'Kirim ke meja →');
+  await el('#mode').selectOption('budget');
+  await input.fill('Kaos | 0 | 25000');await press(submit);
+  assert.match(await el('#input-error').innerText(),/baris 1/i);
+  await input.fill('Kaos | 2 | 25000');await press(submit);
+  assert.match(await out.inputValue(),/Anggaran[\s\S]+50\.000/);
+  await page.evaluate(()=>window.scrollTo(0,0));
+  await page.screenshot({path:'test-results/id-dark-'+width+'.png',fullPage:true});
+  if(width===1366||width===375){
+   const jpg=await page.screenshot({type:'jpeg',quality:52});
+   console.log('PREVIEW'+width+' '+jpg.toString('base64'));
+  }
+  await page.addScriptTag({path:'node_modules/axe-core/axe.min.js'});
+  for(const [lang,dark] of [['id',true],['en',true],['id',false]]){
+   await el('#language').selectOption(lang);
+   if(!dark)await press('#theme');
+   assert.match(await out.inputValue(),/Anggaran/);
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+   const issues=await page.evaluate(async()=>{
+    const {violations}=await axe.run({runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}});
+    return violations.map(v=>[v.id,v.nodes.map(n=>n.target)]);
+   });
+   console.log('Accessibility',width,lang,dark?'dark':'light',JSON.stringify(issues));
+   if(issues.length)errors.push(issues);
+  }
   console.log('Verified',width,height);
   await page.close();
  }

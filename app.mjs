@@ -1,3 +1,4 @@
+import {tr,role,placeName,subtitle,visit,period,logText} from './locale.mjs';
 import {roomShell} from './architecture.mjs';
 import {activity} from './work.mjs';
 import { AGENTS, PLACES, TASKS, freshState, loadState, formatTime, scheduleLabel, addLog, assignTask, tick, restoreWorld, exportWorld } from './core.mjs';
@@ -10,12 +11,12 @@ const origin = { x: 457, y: 174 }, tileW = 70, tileH = 35;
 let frame = 0;
 
 function projectUrl(place) { return new URL(place.href,'https://trustnopeps.github.io/trustNOpeps/apps/little-world/').href; }
-function persist() { try { localStorage.setItem(STORAGE_KEY, exportWorld(world)); } catch { $('#storage').textContent='Cannot autosave. Download a world backup.'; } }
+function persist() { try { localStorage.setItem(STORAGE_KEY, exportWorld(world)); } catch { $('#storage').textContent=tr('Autosave is unavailable. Save a copy of your office.','Penyimpanan otomatis gagal. Simpan salinan studio Anda.'); } }
 function iso(x,y,z=0) { return { x: origin.x + (x-y)*tileW/2, y: origin.y + (x+y)*tileH/2-z }; }
 function polygon(points, fill, stroke='#3f3358',line=2) { ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.lineWidth=line;ctx.strokeStyle=stroke;ctx.stroke();} }
 function rect(x,y,w,h,color,stroke) { ctx.fillStyle=color;ctx.fillRect(Math.round(x),Math.round(y),w,h);if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.strokeRect(Math.round(x),Math.round(y),w,h);} }
 function textAt(text,x,y,size=14,color='#29203e',align='center') {ctx.font=`700 ${size}px monospace`;ctx.textAlign=align;ctx.fillStyle=color;ctx.fillText(text,x,y);}
-function desk(x,y,color,icon,label) {
+function desk(x,y,color) {
   const p=iso(x,y);
   function top(dx,dy,z){return iso(x+dx,y+dy,z);}
   for(const [dx,dy] of [[-1,-.46],[1,-.46],[-1,.46],[1,.46]]){
@@ -37,7 +38,7 @@ function desk(x,y,color,icon,label) {
   rect(-12,2,20,2,color);rect(-11,6,5,7,'#a5bcb3');rect(-3,7,9,1,'#b5c6ba');rect(-3,10,6,1,'#839d9c');
   ctx.restore();
   rect(p.x-3,p.y-40,5,9,'#5b5960');rect(p.x-8,p.y-32,16,3,'#777575');
-  textAt(label,p.x,p.y-77,10,'#4a4148');
+
 
 }
 function plant(x,y) { const p=iso(x,y);polygon([{x:p.x-10,y:p.y-6},{x:p.x+10,y:p.y-6},{x:p.x+7,y:p.y+12},{x:p.x-7,y:p.y+12}],'#ec9d83');rect(p.x-2,p.y-30,4,25,'#467e59');for(let i=0;i<4;i++){const dx=[-17,11,-12,8][i],dy=[-27,-35,-42,-48][i];rect(p.x+dx,p.y+dy,18,10,i%2?'#76bb85':'#4f9b78');}}
@@ -87,12 +88,16 @@ function person(x,y,color,name,variant,selected,pose='stand',mirror=false){
   if(pose==='desk'){rect(5,-19+step,12,4,seam);rect(15,-19+step,5,3,skin);}
   if(pose==='pack'){rect(-9,-22,20,14,'#ad8258','#665348');rect(-1,-22,4,14,'#e1c79c');rect(8,-17,4,4,skin);}
   if(pose==='read'){rect(-12,-21,12,10,'#7e556b');rect(0,-21,12,10,'#fae7c0');rect(2,-18,8,1,'#b3a184');}
-  ctx.restore();if(name&&selected)textAt(name,0,-54,12,'#342c3a');ctx.restore();
+  ctx.restore();ctx.restore();
 }
 const symbols={studio:'✳',lab:'∿',market:'▤',gallery:'▧',books:'B',fashion:'AW'};
 const backdrop=document.createElement('canvas');
 backdrop.width=canvas.width;backdrop.height=canvas.height;
-roomShell(backdrop.getContext('2d'),iso);
+function paintRoom(){
+ roomShell(backdrop.getContext('2d'),iso,document.documentElement.dataset.theme==='dark');
+}
+paintRoom();
+document.addEventListener('themechange',()=>{paintRoom();floor()});
 function floor(){
   ctx.drawImage(backdrop,0,0);
   const objects=[];
@@ -102,7 +107,7 @@ function floor(){
   for(const place of PLACES){
     const [x,y]=place.position;
     put(x,y,()=>{
-      desk(x,y,place.color,symbols[place.id],place.short||place.name.split(' ')[0].toUpperCase());
+      desk(x,y,place.color);
       const p=iso(x,y);
       rect(p.x-17,p.y-28,22,5,'#564959');
       for(let j=0;j<5;j++)rect(p.x-15+j*4,p.y-27,2,1,'#dfd6cb');
@@ -143,13 +148,23 @@ function floor(){
     put(x,y+.15,()=>{person(x,y,a.info.color,a.info.name,AGENTS.indexOf(a.info),a.id===world.selected,working?'desk':a.task?'walk':'stand');
     if(working){
       const p=iso(x,y),beat=Math.floor(frame/4)%2;
-      rect(p.x-18,p.y-93,36,17,'#2c2443');
-      textAt(activity.stage==='loading'?'LOAD':'TYPE',p.x,p.y-81,10,'#adf9ce');
+      rect(p.x-10,p.y-67,20,6,'#2c2443');
+      rect(p.x-8,p.y-65,beat?16:8,2,'#adf9ce');
       rect(p.x+7,p.y-34+beat*2,10,4,a.info.color);
     }
     });
   });
   objects.sort((a,b)=>a.depth-b.depth).forEach(o=>o.paint());
+  const selected=people.find(a=>a.id===world.selected);
+  const point=activity?.agent===selected.id?iso(selected.info.work[0],selected.info.work[1]+1):iso(selected.x,selected.y);
+  const scale=Math.min(2.6,canvas.width/Math.max(1,canvas.clientWidth));
+  ctx.save();
+  ctx.translate(point.x,point.y-54);
+  ctx.scale(scale,scale);
+  rect(-27,-23,54,20,'#242239');
+  polygon([{x:-5,y:-3},{x:5,y:-3},{x:0,y:2}],'#242239',null);
+  textAt(selected.info.name,0,-9,13,'#ffffff');
+  ctx.restore();
 
 }
 function hitAt(px,py) {
@@ -160,17 +175,17 @@ function hitAt(px,py) {
   return closest;
 }
 canvas.addEventListener('click',e=>{const hit=hitAt(e.clientX,e.clientY);if(!hit)return;if(hit.type==='agent'){world.selected=hit.id;addLog(world,`Selected ${AGENTS.find(a=>a.id===hit.id).name}.`);}else{const p=PLACES.find(p=>p.id===hit.id);addLog(world,`Opened desk: ${p.name}.`);window.open(projectUrl(p),'_blank','noopener,noreferrer');}persist();renderUI();if(hit.type==='agent'&&innerWidth<900)$('#crew-directory').scrollIntoView();});
-canvas.addEventListener('pointermove',e=>{const hit=hitAt(e.clientX,e.clientY);canvas.style.cursor=hit?'pointer':'crosshair';canvas.title=hit?(hit.type==='place'?PLACES.find(p=>p.id===hit.id).name:AGENTS.find(a=>a.id===hit.id).name):'Explore the office';});
+canvas.addEventListener('pointermove',e=>{const hit=hitAt(e.clientX,e.clientY);canvas.style.cursor=hit?'pointer':'crosshair';canvas.title=hit?(hit.type==='place'?placeName(PLACES.find(p=>p.id===hit.id)):AGENTS.find(a=>a.id===hit.id).name):tr('Explore the office','Jelajahi studio');});
 
 
 const list=$('#agent-list'),select=$('#task');
-for(const task of TASKS) select.add(new Option(task.title,task.id));
+for(const task of TASKS) select.add(new Option(visit(task),task.id));
 const setText=(el,value)=>{if(el.textContent!==value)el.textContent=value};
 const buttons=AGENTS.map((info,i)=>{
   const button=document.createElement('button');
   button.type='button';
   button.dataset.agent=info.id;
-  button.title=info.role;
+  button.title=role(info);
   button.innerHTML='<canvas aria-hidden="true" width="42" height="52"></canvas><strong></strong>';
   const avatar=button.firstChild;
   avatar.style.background=info.color;
@@ -187,32 +202,32 @@ const buttons=AGENTS.map((info,i)=>{
 });
 let lastLog='';
 function renderUI(){
-  setText($('#clock'),'Day '+String(world.day).padStart(2,'0')+' · '+formatTime(world.minute));
-  setText($('#mood'),world.speed?scheduleLabel(world.minute):'Paused');
-  setText($('#coin'),'◈ '+world.coins+' coins');
+  setText($('#clock'),tr('Day ','Hari ')+String(world.day).padStart(2,'0')+' · '+formatTime(world.minute));
+  setText($('#mood'),world.speed?period(scheduleLabel(world.minute)):tr('Paused','Dijeda'));
+  setText($('#coin'),'◈ '+world.coins+tr(' coins',' koin'));
   world.agents.forEach((a,i)=>{
     const btn=buttons[i];
     btn.setAttribute('aria-pressed',String(a.id===world.selected));
     btn.classList.toggle('active',Boolean(a.task||activity?.agent===a.id));
-    btn.setAttribute('aria-label',AGENTS[i].name+', '+AGENTS[i].role+(a.task?', visiting a desk':''));
+    btn.setAttribute('aria-label',AGENTS[i].name+', '+role(AGENTS[i])+(a.task?tr(', visiting a desk',', sedang berkunjung'):''));
   });
   const state=world.agents.find(a=>a.id===world.selected);
   const info=AGENTS.find(a=>a.id===state.id);
   setText($('#agent-title'),info.name);
-  setText($('#agent-role'),info.role);
+  setText($('#agent-role'),role(info));
   setText($('#energy'),state.energy+'%');
   $('#energy-fill').style.width=state.energy+'%';
   const task=TASKS.find(t=>t.id===state.task);
   if(task)select.value=task.id;
   select.disabled=!!task;
   $('#assign').disabled=!!task||state.energy<15;
-  setText($('#task-status'),(world.speed?'':'Paused. Choose 1× or 3× to resume. ')+
-    (task?task.title+' · '+state.progress+'%':state.energy<15?'Resting until energy reaches 15%.':info.name+' is ready for a visit.'));
+  setText($('#task-status'),(world.speed?'':tr('Paused. Choose 1× or 3× to resume. ','Pilih 1× atau 3× untuk melanjutkan. '))+
+    (task?visit(task)+' · '+state.progress+'%':state.energy<15?tr('Resting until energy reaches 15%.','Beristirahat hingga energi mencapai 15%.'):info.name+tr(' is ready for a visit.',' siap berkunjung.')));
   const log=JSON.stringify(world.log);
   if(log!==lastLog){
     lastLog=log;
     $('#log').replaceChildren(...world.log.slice(0,6).map(line=>{
-      const li=document.createElement('li');li.textContent=line;return li;
+      const li=document.createElement('li');li.textContent=logText(line,TASKS,PLACES);return li;
     }));
   }
   for(const b of document.querySelectorAll('[data-speed]'))b.setAttribute('aria-pressed',String(Number(b.dataset.speed)===world.speed));
@@ -235,24 +250,36 @@ backup.onchange=async()=>{
   try{
     if(file.size>65536)throw Error();
     const data=restoreWorld(await file.text());
-    if(!confirm('Replace this simulation with day '+data.day+'? Reports will stay unchanged.'))return;
+    if(!confirm(tr('Load day '+data.day+' and replace current progress? Reports will stay unchanged.','Ganti progres saat ini dengan hari ke-'+data.day+'? Laporan tetap tersimpan.')))return;
     world=data;
-    $('#storage').textContent='Loaded '+file.name+'.';
+    $('#storage').textContent=tr('Loaded ','Berhasil memuat ')+file.name+'.';
     persist();renderUI();
-  }catch{$('#storage').textContent='Cannot load this backup. Choose a valid Little World JSON file up to 64 KB.'}
+  }catch{$('#storage').textContent=tr('Cannot load this backup. Choose a Little World JSON file up to 64 KB.','Cadangan tidak dapat dimuat. Pilih berkas JSON Little World hingga 64 KB.')}
 };
 $('#reset').onclick=()=>{
-  if(!confirm('Reset simulation progress, coins and visits? Reports will stay unchanged.'))return;
-  world=freshState();select.selectedIndex=0;$('#storage').textContent='Simulation reset.';persist();renderUI();
+  if(!confirm(tr('Reset your visits and coins? Reports will stay unchanged.','Hapus riwayat kunjungan dan koin? Laporan tetap tersimpan.')))return;
+  world=freshState();select.selectedIndex=0;$('#storage').textContent=tr('Simulation reset.','Simulasi dimulai ulang.');persist();renderUI();
 };
+function drawCards(){
+$('#project-grid').replaceChildren();
 for(const p of PLACES){
   const card=document.createElement('a');
   card.href=projectUrl(p);card.target='_blank';card.rel='noopener noreferrer';
-  card.innerHTML='<b aria-hidden="true" style="background:'+p.color+'">'+symbols[p.id]+'</b><div><h3>'+p.name+' ↗</h3><p>'+p.subtitle+'</p></div>';
+  card.innerHTML='<b aria-hidden="true" style="background:'+p.color+'">'+symbols[p.id]+'</b><div><h3>'+placeName(p)+' ↗</h3><p>'+subtitle(p)+'</p></div>';
   $('#project-grid').append(card);
 }
+}
+drawCards();
+document.addEventListener('languagechange',()=>{
+ TASKS.forEach((t,i)=>select.options[i].textContent=visit(t));
+ buttons.forEach((b,i)=>b.title=role(AGENTS[i]));
+ lastLog='';
+ drawCards();
+ renderUI();
+});
 renderUI();
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+window.addEventListener('resize',floor);
 let cycles=0,lastActivity=null;
 setInterval(()=>{
   if(document.hidden)return;

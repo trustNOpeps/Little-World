@@ -12,56 +12,60 @@
 <meta property="og:url" content="https://trustnopeps.github.io/trustNOpeps/apps/little-world/">
 <meta property="og:description" content="A pixel office with nine coworkers, six project desks and a workbench for briefs, captions and budgets.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='6' fill='%235739cc'/%3E%3Cpath fill='white' d='M6 7h4v7H6zm12 0h4v7h-4zM8 18h12v3H8z'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="./styles.css?v=3">
+<link rel="stylesheet" href="./styles.css?v=4">
 </head>
 <body>
-<a class="skip" href="#main">Skip to office</a>
+<a class="skip" href="#main" data-id="Langsung ke studio">Skip to office</a>
 <header><a class="brand" href="https://trustnopeps.github.io/trustNOpeps/"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path fill="#6045dc" d="M4 0h20v4h4v20h-4v4H4v-4H0V4h4z"/><path fill="white" d="M6 7h4v7H6zm12 0h4v7h-4zM8 18h12v3H8z"/></svg>haammkaki</a>
-<nav aria-label="Studio"><a href="#crew-directory">Crew</a><a href="#work-orders">Work orders</a><a href="#projects">Projects</a></nav>
-<a class="source" href="https://github.com/trustNOpeps/Little-World">Source ↗</a></header>
+<nav aria-label="Studio"><a href="#crew-directory" data-id="Tim">Crew</a><a href="#work-orders" data-id="Laporan">Reports</a><a href="#projects" data-id="Proyek">Projects</a></nav>
+<div class="options">
+<select id="language" aria-label="Language" data-label="Bahasa"><option value="id" lang="id">Indonesia</option><option value="en" lang="en" selected>English</option></select>
+<button id="theme" aria-label="Dark mode" data-label="Mode gelap" aria-pressed="false"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z"/></svg></button></div>
+</header>
+
 <main id="main">
 <div class="intro"><div><h1>Little World<span>.</span></h1>
-<p>Meet the crew, explore six project desks or turn a brief into a report.</p></div>
-<a class="primary" href="#work-orders">Create a report ↓</a></div>
+<p data-id="Jelajahi studio, kenali tim, atau susun rencana proyek Anda.">Explore the studio, meet the team or plan your next project.</p></div>
+<a class="primary" href="#work-orders" data-id="Buat laporan ↓">Create a report ↓</a></div>
 <div class="office">
-<section aria-label="Interactive office" class="window">
+<section aria-label="Interactive office" data-label="Studio interaktif" class="window">
 <div class="bar"><b id="clock"></b><span id="mood"></span><b id="coin"></b></div>
-<canvas id="world" width="1100" height="720" aria-label="Office simulation. Select characters under Crew and open desks under Projects.">Use Crew and Projects below.</canvas>
-<div class="controls"><div role="group" aria-label="Simulation speed"><button data-speed="0">Pause</button><button data-speed="1">1×</button><button data-speed="3">3×</button></div>
-<button id="download">Save world ↓</button><button id="restore">Load world ↑</button><input hidden id="backup" type="file" accept=".json,application/json"></div>
+<canvas id="world" width="1100" height="720" aria-label="Office simulation. Select characters under Crew and open desks under Projects." data-label="Simulasi studio. Pilih karakter di bagian Tim dan buka meja di bagian Proyek.">Use Crew and Projects below.</canvas>
+<div class="controls"><div role="group" aria-label="Simulation speed" data-label="Kecepatan simulasi"><button data-speed="0" data-id="Jeda">Pause</button><button data-speed="1">1×</button><button data-speed="3">3×</button></div>
+<button id="download" data-id="Simpan studio ↓">Save office ↓</button><button id="restore" data-id="Muat studio ↑">Load office ↑</button><input hidden id="backup" type="file" accept=".json,application/json"></div>
 <p id="storage" role="status"></p></section>
-<aside id="crew-directory" aria-label="Crew">
-<h2>Crew <small>09</small></h2>
-<div id="agent-list" role="group" aria-label="Choose a crew member"></div>
+<aside id="crew-directory" aria-label="Crew" data-label="Tim">
+<h2><span data-id="Tim">Crew</span> <small>09</small></h2>
+<div id="agent-list" role="group" aria-label="Choose a crew member" data-label="Pilih anggota tim"></div>
 <div id="agent-console">
 <h3 id="agent-title">Nova</h3><p id="agent-role"></p>
-<div class="meter">Energy <div><div id="energy-fill"></div></div><b id="energy"></b></div>
-<label for="task">Simulated visit</label><select id="task"></select>
-<button class="primary" id="assign">Send to desk →</button>
+<div class="meter"><span data-id="Energi">Energy</span><div><div id="energy-fill"></div></div><b id="energy"></b></div>
+<label for="task" data-id="Pilih meja">Choose a desk</label><select id="task"></select>
+<button class="primary" id="assign" data-id="Kirim ke meja →">Send to desk →</button>
 <p id="task-status" role="status"></p></div>
-<details><summary>Office log</summary><ol id="log"></ol></details></aside>
+<details><summary data-id="Riwayat kegiatan">Office log</summary><ol id="log"></ol></details></aside>
 </div>
-<p class="tip">Select a character to assign a visit. Select a desk to open its project in a new tab. Coins are fictional.</p>
+<p class="tip" data-id="Pilih anggota tim dan meja tujuan untuk mendapat koin virtual. Buka meja untuk melihat proyeknya di tab baru.">Choose a team member and a desk to earn virtual coins. Open a desk to see its project in a new tab.</p>
 <section id="work-orders">
-<span class="index">01 / Studio tools</span><h2>Work orders</h2>
+<span class="index">01 / Studio</span><h2 data-id="Buat laporan">Create a report</h2>
 <div class="pair">
-<form id="job-form">
-<label for="mode">Report type</label>
-<select id="mode" name="mode"><option value="brief">Project brief &amp; checklist</option><option value="captions">Caption starters · Indonesian</option><option value="budget">Budget · IDR</option><option value="ai">Local AI · experimental</option></select>
+<form id="job-form" novalidate>
+<label for="mode" data-id="Jenis laporan">Report type</label>
+<select id="mode" name="mode"><option value="brief" data-id="Rencana proyek dan daftar tugas">Project plan and checklist</option><option value="captions" data-id="Tiga ide teks unggahan">Three caption ideas</option><option value="budget" data-id="Anggaran (Rp)">Budget (IDR)</option><option value="ai" data-id="Draf AI lokal (uji coba)">Local AI draft (experimental)</option></select>
 <p id="engine-note"></p>
-<label id="brief-label" for="brief">Your brief</label>
+<label id="brief-label" for="brief" data-id="Rincian proyek">Project details</label>
 <textarea name="brief" id="brief" required maxlength="1800" rows="6" aria-describedby="engine-note input-error"></textarea>
 <p id="input-error" role="alert"></p>
-<div class="actions"><button type="submit" class="primary">Create report</button><button id="stop-job" type="button" hidden>Stop</button></div>
+<div class="actions"><button type="submit" class="primary" data-id="Buat laporan">Create report</button><button id="stop-job" type="button" hidden data-id="Hentikan">Stop</button></div>
 </form>
-<div><label for="job-output">Report · editable Markdown</label>
-<textarea id="job-output" maxlength="64000" rows="11" readonly placeholder="Your report will appear here. You can edit it before downloading."></textarea>
-<div class="actions"><button id="save-job" disabled>Download .md ↓</button><button id="undo" disabled>Previous report</button></div>
-<p role="status" id="job-status">Ready for your first brief.</p><p id="work-storage" role="status"></p></div></div>
-<p>Drafts and the two latest reports stay in this browser. Export anything you want to keep. World backups exclude reports.</p>
-<button id="clear-work">Clear local reports and draft</button></section>
-<section id="projects"><span class="index">02 / Portfolio</span><h2>Project desks</h2><div id="project-grid"></div></section>
+<div><label for="job-output" data-id="Sunting laporan">Edit your report</label>
+<textarea id="job-output" maxlength="64000" rows="11" readonly placeholder="Your report will appear here. Edit it before you download." data-placeholder="Laporan akan muncul di sini. Anda bisa menyuntingnya sebelum mengunduh."></textarea>
+<div class="actions"><button id="save-job" disabled data-id="Unduh Markdown ↓">Download Markdown ↓</button><button id="undo" disabled data-id="Laporan sebelumnya">Previous report</button></div>
+<p role="status" id="job-status"></p><p id="work-storage" role="status"></p></div></div>
+<p data-id="Peramban ini menyimpan draf dan dua laporan terakhir. Unduh laporan secara terpisah dari cadangan studio.">This browser keeps your draft and two recent reports. Download reports separately from your office backup.</p>
+<button id="clear-work" data-id="Hapus draf dan laporan">Clear draft and reports</button></section>
+<section id="projects"><span class="index" data-id="02 / Portofolio">02 / Portfolio</span><h2 data-id="Meja proyek">Project desks</h2><div id="project-grid"></div></section>
 </main>
-<footer><a href="https://github.com/trustNOpeps">© 2026 haammkaki ↗</a><button id="reset">Reset simulation</button></footer>
-<script type="module" src="./app.mjs?v=3"></script>
+<footer><a class="source" href="https://github.com/trustNOpeps/Little-World" data-id="Kode sumber ↗">Source code ↗</a><a href="https://github.com/trustNOpeps">© 2026 haammkaki ↗</a><button id="reset" data-id="Atur ulang simulasi">Reset simulation</button></footer>
+<script type="module" src="./app.mjs?v=4"></script>
 </body></html>

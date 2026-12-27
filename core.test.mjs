@@ -41,3 +41,11 @@ test('budget validates quantities, line numbers and safe totals',()=>{
  assert.throws(()=>instantReport('captions','a'.repeat(1801)));
  assert.throws(()=>instantReport('unsupported','hello'));
 });
+
+test('localized reports preserve input and reject invalid rupiah amounts',()=>{
+ assert.match(instantReport('brief','Lokakarya','id'),/Rencana proyek/);
+ assert.match(instantReport('captions','Pameran','id'),/di balik Pameran/);
+ assert.match(instantReport('captions','Bali','en'),/behind Bali/);
+ assert.match(instantReport('budget','Tinta|2|15000','id'),/30\.000/);
+ assert.throws(()=>instantReport('budget','Tinta|2|1.000','id'),/Baris 1/);
+});
