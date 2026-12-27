@@ -45,7 +45,7 @@ export function loadState(raw) {
     base.coins = clampInteger(parsed.coins, 0, 999999, 0);
     base.selected = AGENTS.some(a => a.id === parsed.selected) ? parsed.selected : 'nova';
     base.completed = Array.isArray(parsed.completed) ? parsed.completed.filter(x => TASKS.some(t => t.id === x)).slice(-20) : [];
-    base.log = Array.isArray(parsed.log) ? parsed.log.filter(x => typeof x === 'string').slice(-20) : base.log;
+    base.log = Array.isArray(parsed.log) ? parsed.log.filter(x => typeof x === 'string').slice(0,20).map(line => line.slice(0,240)) : base.log;
     base.agents = base.agents.map((a, i) => {
       const p = parsed.agents.find(x => x?.id === a.id) || {};
       return { ...a, x: clampInteger(p.x, 0, 15, a.x), y: clampInteger(p.y, 0, 10, a.y),
@@ -69,7 +69,7 @@ export function scheduleLabel(minute) {
 export function addLog(state, line) { state.log.unshift(line); state.log = state.log.slice(0, 20); }
 export function assignTask(state, agentId, taskId) {
   const agent = state.agents.find(a => a.id === agentId), task = TASKS.find(t => t.id === taskId);
-  if (!agent || !task) return false;
+  if (!agent || !task || agent.task) return false;
   if (agent.energy < 15) { addLog(state, `${agentId} needs rest before a new task.`); return false; }
   agent.task = task.id; agent.progress = 0;
   addLog(state, `${AGENTS.find(a => a.id === agentId).name} accepted: ${task.title}.`);
@@ -89,7 +89,7 @@ export function tick(state, minutes = 1) {
         else agent.progress += 10;
         agent.energy = Math.max(0, agent.energy - 1);
         if (agent.progress >= 100) {
-          state.coins += task.points; state.completed.push(task.id);
+          state.coins += task.points; state.completed.push(task.id); state.completed = state.completed.slice(-20);
           addLog(state, `${AGENTS.find(a => a.id === agent.id).name} finished ${task.title} (+${task.points} fictional coins).`);
           agent.task = null; agent.progress = 0;
         }
@@ -107,4 +107,24 @@ export function tick(state, minutes = 1) {
 export function exportWorld(state) {
   return JSON.stringify({ version: state.version, day: state.day, minute: state.minute, speed: state.speed,
     coins: state.coins, selected: state.selected, completed: state.completed, log: state.log, agents: state.agents }, null, 2);
+}
+
+export function restoreWorld(raw) {
+  const data = JSON.parse(raw);
+  const size = data?.version === 1 ? 3 : AGENTS.length;
+  if (![1,WORLD_VERSION].includes(data?.version) || !Array.isArray(data.agents)
+      || data.agents.length !== size || !Array.isArray(data.log) || !Array.isArray(data.completed)
+      || !AGENTS.slice(0,size).every(info => data.agents.some(a => a?.id === info.id))) {
+    throw Error('Invalid world backup');
+  }
+  const clean = loadState(raw);
+  const same = (a,b) => JSON.stringify(a) === JSON.stringify(b);
+  for (const k of ['day','minute','selected','speed','coins','log','completed']) {
+    if (!same(data[k],clean[k])) throw Error('Invalid field ' + k);
+  }
+  for (const a of data.agents) {
+    const valid = clean.agents.find(x => x.id === a.id);
+    if (!Object.keys(valid).every(k => valid[k] === a[k])) throw Error('Invalid character');
+  }
+  return clean;
 }

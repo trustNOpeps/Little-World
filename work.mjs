@@ -7,36 +7,80 @@ const names={nova:'Nova',byte:'Byte',miso:'Miso'};
 export let activity=null;
 let worker=null,notes='',busy=false,watchdog,deadline,reportBrief='';
 function showMode(){
+ document.querySelector('#brief-label').textContent=mode.value==='budget'?'Budget items':'Your brief';
  const ai=mode.value==='ai',budget=mode.value==='budget';
- note.textContent=ai?'Experimental local AI: first use may download about 786 MB. Requires a capable device and network access. Stops after 45 seconds without progress or 4 minutes overall. Instant modes remain available.':budget?'One item per line: name | quantity | unit price in whole rupiah, without separators.':'Runs immediately on this device using editable templates. No model download; this is not AI generation.';
+ note.textContent=ai?'Experimental AI from jsDelivr and Hugging Face. Avoid sensitive input, first use may download about 786 MB. Requires a capable device and network access. Stops after 45 seconds without progress or 4 minutes overall. Instant modes remain available.':budget?'One item per line: name | quantity | unit price in whole rupiah, without separators.':'Editable templates run on this device. No AI download.';
  brief.placeholder=budget?'Kaos sampel | 3 | 95000\nPackaging | 3 | 12000':'Describe the project, audience, required output and constraints. Untuk hasil AI bebas, pilih Local AI.';
  run.textContent=ai?'START OPTIONAL LOCAL AI ↗':budget?'CALCULATE BUDGET ↗':'CREATE REPORT ↗';
 }
-mode.addEventListener('change',showMode);
-function save(){output.textContent=notes;download.disabled=!notes;try{localStorage.setItem(key,JSON.stringify({brief:brief.value,mode:mode.value,notes,reportBrief}));}catch{}}
-function finish(message){clearTimeout(watchdog);clearTimeout(deadline);worker?.terminate();worker=null;busy=false;activity=null;mode.disabled=false;run.disabled=false;stop.disabled=true;brief.readOnly=false;status.textContent=message;save();}
+mode.onchange=()=>{showMode();save()};
+
+const undo=document.querySelector('#undo'),storage=document.querySelector('#work-storage');
+let previous=null;
+function save(){
+ try{
+  localStorage.setItem(key,JSON.stringify({brief:brief.value,mode:mode.value,notes,reportBrief,previous}));
+  storage.textContent='';
+ }catch{storage.textContent='Could not save locally. Download your report before leaving.'}
+}
+function sync(){
+ output.value=notes;
+ output.readOnly=busy||!reportBrief;
+ download.disabled=!notes.trim();
+ undo.disabled=busy||!previous;
+ stop.hidden=!busy;
+}
+function remember(){
+ if(notes.trim())previous={notes,reportBrief};
+}
+undo.onclick=()=>{
+ const old=previous;
+ previous=notes.trim()?{notes,reportBrief}:null;
+ notes=old.notes;reportBrief=old.reportBrief;
+ sync();save();status.textContent='Previous report restored. Your input is unchanged.';
+};
+output.oninput=()=>{notes=output.value;download.disabled=!notes.trim();save()};
+brief.oninput=()=>{brief.setCustomValidity('');save()};
+function finish(message){clearTimeout(watchdog);clearTimeout(deadline);worker?.terminate();worker=null;busy=false;activity=null;mode.disabled=false;run.disabled=false;stop.disabled=true;brief.readOnly=false;status.textContent=message;sync();save();}
 function armWatchdog(){clearTimeout(watchdog);watchdog=setTimeout(()=>finish('No progress for 45 seconds. Local AI stopped. Try an instant report or retry on a stronger device. Existing report retained.'),45000);}
-try{const old=JSON.parse(localStorage.getItem(key));if(old){brief.value=old.brief||'';notes=old.notes||'';reportBrief=old.reportBrief||old.brief||'';mode.value=['brief','captions','budget'].includes(old.mode)?old.mode:'brief';save();}}catch{}
+try{
+ const old=JSON.parse(localStorage.getItem(key));
+ const valid=r=>typeof r?.notes==='string'&&typeof r.reportBrief==='string';
+ if(old){
+  brief.value=typeof old.brief==='string'?old.brief.slice(0,1800):'';
+  notes=typeof old.notes==='string'?old.notes:'';
+  reportBrief=typeof old.reportBrief==='string'?old.reportBrief:brief.value;
+  if(valid(old.previous))previous=old.previous;
+  mode.value=['brief','captions','budget','ai'].includes(old.mode)?old.mode:'brief';
+  if(notes)status.textContent='Restored your last report.';
+ }
+}catch{storage.textContent='Saved work could not be read.'}
+sync();
 showMode();
 form.addEventListener('submit',event=>{
- event.preventDefault();if(busy||!brief.value.trim())return;
+ event.preventDefault();if(busy)return;
+ if(!brief.value.trim()){
+  brief.setCustomValidity('Enter a brief or budget item.');brief.reportValidity();return;
+ }
  if(mode.value!=='ai'){
-  try{const result=instantReport(mode.value,brief.value);notes=result;reportBrief=brief.value;finish('Complete. Report ready to read and download.');}catch(error){finish(error.message);}
+  try{const result=instantReport(mode.value,brief.value);remember();notes=result;reportBrief=brief.value;finish('Complete. Report ready to read and download.');}catch(error){finish(error.message);}
   return;
  }
  if(!window.Worker){finish('This browser does not support local AI workers. Choose an instant report.');return;}
- busy=true;mode.disabled=true;run.disabled=true;stop.disabled=false;brief.readOnly=true;
+ busy=true;sync();mode.disabled=true;run.disabled=true;stop.disabled=false;brief.readOnly=true;
  activity={agent:'nova',stage:'loading'};status.textContent='Loading local AI. Your previous report remains available until new output arrives.';
  let newNotes='';
  try{
   worker=new Worker(new URL('./work-worker.mjs',import.meta.url),{type:'module'});
   armWatchdog();deadline=setTimeout(()=>finish('Four-minute limit reached. Local AI stopped; completed output is available below. Use an instant mode for immediate results.'),240000);
   worker.onerror=()=>finish('Local AI could not run. The model host, memory or browser may be unavailable. Choose an instant report; existing output is retained.');
+  const current=worker;
   worker.onmessage=({data:e})=>{
+   if(current!==worker)return;
    if(e.stage==='done'){finish(newNotes?'Complete. AI draft ready; review before use.':'Model returned no text. Try an instant report.');return;}
-   if(e.stage==='error'){finish('Local AI stopped: '+e.detail+'. Try an instant report.');return;}
+   if(e.stage==='error'){finish('Local AI stopped: the model could not complete this draft. Try an instant report.');return;}
    armWatchdog();activity={agent:e.agent,stage:e.stage};
-   if(e.stage==='result'){newNotes+='## '+(names[e.agent]||'Crew')+' · '+e.title+'\n\n'+e.output+'\n\n';notes=newNotes;reportBrief=brief.value;save();status.textContent='Draft section received. You can download completed sections now.';}
+   if(e.stage==='result'){if(!newNotes)remember();newNotes+='## '+(names[e.agent]||'Crew')+' · '+e.title+'\n\n'+e.output+'\n\n';notes=newNotes;reportBrief=brief.value;sync();save();status.textContent='Draft section received. You can download completed sections now.';}
    else status.textContent=e.stage==='loading'?'Loading local model: '+(e.detail||'connecting to model files'):(names[e.agent]||'Crew')+' is drafting. You can stop at any time.';
   };
   worker.postMessage({brief:brief.value.trim()});
@@ -45,8 +89,13 @@ form.addEventListener('submit',event=>{
 stop.onclick=()=>finish('Stopped. Existing or completed report remains available.');
 download.onclick=()=>{
  if(!notes)return;
- const file=new Blob(['# Little World export\n\nBrief: '+reportBrief+'\n\n'+notes],{type:'text/markdown;charset=utf-8'});
+ const file=new Blob([notes],{type:'text/markdown;charset=utf-8'});
  const url=URL.createObjectURL(file),link=document.createElement('a');link.href=url;link.download='office-report.md';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
  status.textContent='Report download requested. Check your browser downloads.';
 };
-export function resetWork(){finish('Ready');brief.value='';notes='';reportBrief='';mode.value='brief';showMode();save();}
+document.querySelector('#clear-work').onclick=()=>{
+ if(!confirm('Stop any draft and clear both reports and your input from this browser?'))return;
+ brief.value='';brief.setCustomValidity('');notes='';reportBrief='';previous=null;mode.value='brief';
+ showMode();finish('Work cleared from this view.');
+ try{localStorage.removeItem(key);storage.textContent=''}catch{storage.textContent='Cannot confirm removal from browser storage.'}
+};

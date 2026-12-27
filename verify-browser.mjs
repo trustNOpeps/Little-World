@@ -1,0 +1,66 @@
+import assert from 'node:assert/strict';
+import {chromium} from 'playwright-core';
+import {readFile,mkdir} from 'node:fs/promises';
+const browser=await chromium.launch({channel:'chrome'});
+const errors=[];
+await mkdir('test-results',{recursive:true});
+try {
+ for(const [width,height] of [[375,812],[390,844],[768,1024],[1366,768],[1920,1080]]){
+  const page=await browser.newPage({viewport:{width,height},hasTouch:width<=768});
+  page.on('pageerror',e=>errors.push(e.message));
+  page.on('response',r=>{if(r.status()>=400&&!r.url().endsWith('favicon.ico'))errors.push(r.url())});
+  page.setDefaultTimeout(6000);
+  await page.goto('http://127.0.0.1:8070/');
+  const el=s=>page.locator(s);
+  const press=s=>width<=768?el(s).tap():el(s).click();
+  await el('[data-agent="nova"]').waitFor();
+  assert.equal(await el('[data-agent]').count(),9);
+  assert.equal(await el('#project-grid a').count(),6);
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  assert.ok(await el('button:visible,select,textarea').evaluateAll(xs=>xs.every(x=>x.getBoundingClientRect().height>=44)));
+  await page.screenshot({path:'test-results/'+width+'.png',fullPage:true});
+  await press('[data-speed="0"]');
+  await press('[data-agent="byte"]');
+  await el('#task').selectOption('measure');
+  await press('#assign');
+  assert.ok(await el('#assign').isDisabled());
+  assert.match(await el('#task-status').innerText(),/Paused.*engineering/);
+  const download=async s=>{
+   const [file]=await Promise.all([page.waitForEvent('download'),press(s)]);
+   return readFile(await file.path(),'utf8');
+  };
+  const backup=await download('#download');
+  assert.equal(JSON.parse(backup).selected,'byte');
+  page.on('dialog',d=>d.accept());
+  await press('#reset');
+  assert.equal(await el('#agent-title').innerText(),'Nova');
+  await el('#backup').setInputFiles({name:'bad.json',mimeType:'application/json',buffer:Buffer.from('{}')});
+  await page.getByText(/Cannot load this backup/).waitFor();
+  await el('#backup').setInputFiles({name:'world.json',mimeType:'application/json',buffer:Buffer.from(backup)});
+  await page.getByText(/Loaded world.json/).waitFor();
+  assert.equal(await el('#agent-title').innerText(),'Byte');
+  await press('nav a[href="#work-orders"]');
+  const input=el('#brief'),out=el('#job-output');
+  const submit='#job-form button[type=submit]';
+  await input.fill('   ');await press(submit);
+  assert.ok(await input.evaluate(x=>!x.validity.valid));
+  await input.fill('Launch an exhibition');await press(submit);
+  assert.match(await out.inputValue(),/Launch an exhibition/);
+  await el('#mode').selectOption('captions');await press(submit);
+  assert.match(await out.inputValue(),/Miso/);
+  await out.fill('Edited caption');
+  await el('#mode').selectOption('budget');
+  await input.fill('Ink | 2 | -2');await press(submit);
+  assert.equal(await out.inputValue(),'Edited caption');
+  await input.fill('Ink | 2 | 5000');await press(submit);
+  assert.match(await out.inputValue(),/10\.000/);
+  await page.reload();await press('#undo');
+  assert.equal(await download('#save-job'),'Edited caption');
+  await press('#clear-work');await page.reload();
+  assert.equal(await out.inputValue(),'');
+  assert.equal(await el('#agent-title').innerText(),'Byte');
+  console.log('Verified',width,height);
+  await page.close();
+ }
+ assert.deepEqual(errors,[]);
+} finally {await browser.close()}
