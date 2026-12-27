@@ -32,7 +32,7 @@
 <p id="storage" role="status"></p></section>
 <aside id="crew-directory" aria-label="Crew">
 <h2>Crew <small>09</small></h2>
-<div id="agent-list"></div>
+<div id="agent-list" role="group" aria-label="Choose a crew member"></div>
 <div id="agent-console">
 <h3 id="agent-title">Nova</h3><p id="agent-role"></p>
 <div class="meter">Energy <div><div id="energy-fill"></div></div><b id="energy"></b></div>
@@ -54,7 +54,7 @@
 <div class="actions"><button type="submit" class="primary">Create report</button><button id="stop-job" type="button" hidden>Stop</button></div>
 </form>
 <div><label for="job-output">Report · editable Markdown</label>
-<textarea id="job-output" rows="11" readonly placeholder="Your report will appear here. You can edit it before downloading."></textarea>
+<textarea id="job-output" maxlength="64000" rows="11" readonly placeholder="Your report will appear here. You can edit it before downloading."></textarea>
 <div class="actions"><button id="save-job" disabled>Download .md ↓</button><button id="undo" disabled>Previous report</button></div>
 <p role="status" id="job-status">Ready for your first brief.</p><p id="work-storage" role="status"></p></div></div>
 <p>Drafts and the two latest reports stay in this browser. Export anything you want to keep. World backups exclude reports.</p>

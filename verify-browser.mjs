@@ -19,6 +19,33 @@ try {
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   assert.ok(await el('button:visible,select,textarea').evaluateAll(xs=>xs.every(x=>x.getBoundingClientRect().height>=44)));
   await page.screenshot({path:'test-results/'+width+'.png',fullPage:true});
+  const layout=await page.evaluate(()=>{
+   const box=selector=>{
+    const {x,y,width,height}=document.querySelector(selector).getBoundingClientRect();
+    return [x,y,width,height].map(Math.round);
+   };
+   return {office:box('#world'),crew:box('aside'),input:box('form'),report:box('#job-output'),
+    loadMs:Math.round(performance.getEntriesByType('navigation')[0].loadEventEnd),
+    paintMs:Math.round(performance.getEntriesByName('first-contentful-paint')[0]?.startTime||0),
+    bytes:performance.getEntriesByType('resource').reduce((sum,r)=>sum+r.transferSize,0)};
+  });
+  console.log('Layout',width,JSON.stringify(layout));
+  const [x,y,w,h]=layout.office;
+  const [cx,cy]=layout.crew;
+  assert.ok(width<900?cy>=y+h-1:cx>=x+w-1);
+  assert.ok(width<=700?layout.report[1]>layout.input[1]+layout.input[3]:layout.report[0]>=layout.input[0]+layout.input[2]-1);
+  await page.addScriptTag({path:'node_modules/axe-core/axe.min.js'});
+  const problems=await page.evaluate(async()=>{
+   const {violations}=await axe.run({runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}});
+   return violations.map(v=>[v.id,v.nodes.map(n=>n.target)]);
+  });
+  console.log('Accessibility',width,JSON.stringify(problems));
+  if(problems.length)errors.push(problems);
+  await page.keyboard.press('Tab');
+  assert.equal(await page.evaluate(()=>document.activeElement.textContent),'Skip to office');
+  await el('[data-agent="rio"]').focus();
+  await page.keyboard.press('Enter');
+  assert.equal(await el('#agent-title').innerText(),'Rio');
   await press('[data-speed="0"]');
   await press('[data-agent="byte"]');
   await el('#task').selectOption('measure');

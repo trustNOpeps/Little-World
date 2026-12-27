@@ -11,7 +11,7 @@ function showMode(){
  const ai=mode.value==='ai',budget=mode.value==='budget';
  note.textContent=ai?'Experimental AI from jsDelivr and Hugging Face. Avoid sensitive input, first use may download about 786 MB. Requires a capable device and network access. Stops after 45 seconds without progress or 4 minutes overall. Instant modes remain available.':budget?'One item per line: name | quantity | unit price in whole rupiah, without separators.':'Editable templates run on this device. No AI download.';
  brief.placeholder=budget?'Kaos sampel | 3 | 95000\nPackaging | 3 | 12000':'Describe the project, audience, required output and constraints. Untuk hasil AI bebas, pilih Local AI.';
- run.textContent=ai?'START OPTIONAL LOCAL AI ↗':budget?'CALCULATE BUDGET ↗':'CREATE REPORT ↗';
+ run.textContent=ai?'Start local AI':budget?'Calculate budget':'Create report';
 }
 mode.onchange=()=>{brief.setCustomValidity('');showMode();save()};
 

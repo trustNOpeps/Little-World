@@ -48,11 +48,11 @@ node --check work.mjs
 For the optional browser suite, keep the server running and use a second shell with Google Chrome installed.
 
 ```sh
-npm install --ignore-scripts --no-save --no-package-lock playwright-core@1.56.1
+npm install --ignore-scripts --no-save --no-package-lock playwright-core@1.56.1 axe-core@4.10.3
 node verify-browser.mjs
 ```
 
-The suite uses isolated browser contexts at 375×812, 390×844, 768×1024, 1366×768 and 1920×1080. It checks controls, assignments, JSON recovery, validation, editing, persistence, downloads and clearing work. Review screenshots in `test-results/` for alignment and clipping. The suite does not download the model, certify accessibility or measure field performance.
+The suite uses isolated browser contexts at 375×812, 390×844, 768×1024, 1366×768 and 1920×1080. It checks controls, assignments, JSON recovery, validation, editing, persistence, downloads and clearing work. It also checks the initial page with axe-core, checks keyboard activation and logs lab timing and layout data. Review screenshots in `test-results/` for alignment and clipping. The suite does not download the model, certify accessibility or measure field performance.
 
 ## Architecture and release
 
