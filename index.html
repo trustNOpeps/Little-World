@@ -50,7 +50,8 @@
 <select id="mode" name="mode"><option value="brief">Project brief &amp; checklist</option><option value="captions">Caption starters · Indonesian</option><option value="budget">Budget · IDR</option><option value="ai">Local AI · experimental</option></select>
 <p id="engine-note"></p>
 <label id="brief-label" for="brief">Your brief</label>
-<textarea name="brief" id="brief" required maxlength="1800" rows="6" aria-describedby="engine-note"></textarea>
+<textarea name="brief" id="brief" required maxlength="1800" rows="6" aria-describedby="engine-note input-error"></textarea>
+<p id="input-error" role="alert"></p>
 <div class="actions"><button type="submit" class="primary">Create report</button><button id="stop-job" type="button" hidden>Stop</button></div>
 </form>
 <div><label for="job-output">Report · editable Markdown</label>

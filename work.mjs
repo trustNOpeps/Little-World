@@ -13,7 +13,7 @@ function showMode(){
  brief.placeholder=budget?'Kaos sampel | 3 | 95000\nPackaging | 3 | 12000':'Describe the project, audience, required output and constraints. Untuk hasil AI bebas, pilih Local AI.';
  run.textContent=ai?'Start local AI':budget?'Calculate budget':'Create report';
 }
-mode.onchange=()=>{brief.setCustomValidity('');showMode();save()};
+mode.onchange=()=>{clearError();showMode();save()};
 
 const undo=document.querySelector('#undo'),storage=document.querySelector('#work-storage');
 let previous=null;
@@ -40,7 +40,18 @@ undo.onclick=()=>{
  sync();save();status.textContent='Previous report restored. Your input is unchanged.';
 };
 output.oninput=()=>{notes=output.value;download.disabled=!notes.trim();save()};
-brief.oninput=()=>{brief.setCustomValidity('');save()};
+const errorText=document.querySelector('#input-error');
+function clearError(){
+ brief.setCustomValidity('');
+ brief.removeAttribute('aria-invalid');
+ errorText.textContent='';
+}
+function revealReport(){
+ output.focus({preventScroll:true});
+ output.setSelectionRange(0,0);
+ if(matchMedia('(max-width:700px)').matches)output.scrollIntoView({block:'center'});
+}
+brief.oninput=()=>{clearError();save()};
 function finish(message){clearTimeout(watchdog);clearTimeout(deadline);worker?.terminate();worker=null;busy=false;activity=null;mode.disabled=false;run.disabled=false;stop.disabled=true;brief.readOnly=false;status.textContent=message;sync();save();}
 function armWatchdog(){clearTimeout(watchdog);watchdog=setTimeout(()=>finish('No progress for 45 seconds. Local AI stopped. Try an instant report or retry on a stronger device. Existing report retained.'),45000);}
 try{
@@ -63,7 +74,13 @@ form.addEventListener('submit',event=>{
   brief.setCustomValidity('Enter a brief or budget item.');brief.reportValidity();return;
  }
  if(mode.value!=='ai'){
-  try{const result=instantReport(mode.value,brief.value);remember();notes=result;reportBrief=brief.value;finish('Complete. Report ready to read and download.');}catch(error){finish(error.message);}
+  try{const result=instantReport(mode.value,brief.value);remember();notes=result;reportBrief=brief.value;finish('Complete. Report ready to read and download.');revealReport();}
+  catch(error){
+   errorText.textContent=error.message;
+   brief.setAttribute('aria-invalid','true');
+   brief.focus();
+   status.textContent=notes?'Previous report retained.':'Check the input.';
+  }
   return;
  }
  if(!window.Worker){finish('This browser does not support local AI workers. Choose an instant report.');return;}
@@ -95,7 +112,7 @@ download.onclick=()=>{
 };
 document.querySelector('#clear-work').onclick=()=>{
  if(!confirm('Stop any draft and clear both reports and your input from this browser?'))return;
- brief.value='';brief.setCustomValidity('');notes='';reportBrief='';previous=null;mode.value='brief';
+ brief.value='';clearError();notes='';reportBrief='';previous=null;mode.value='brief';
  showMode();finish('Work cleared from this view.');
  try{localStorage.removeItem(key);storage.textContent=''}catch{storage.textContent='Cannot confirm removal from browser storage.'}
 };

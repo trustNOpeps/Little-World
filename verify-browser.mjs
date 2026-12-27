@@ -79,7 +79,16 @@ try {
   await el('#mode').selectOption('budget');
   await input.fill('Ink | 2 | -2');await press(submit);
   assert.equal(await out.inputValue(),'Edited caption');
+  assert.equal(await input.getAttribute('aria-invalid'),'true');
+  assert.match(await el('#input-error').innerText(),/Line 1/);
   await input.fill('Ink | 2 | 5000');await press(submit);
+  assert.match(await out.inputValue(),/10\.000/);
+  assert.ok(await out.evaluate(x=>document.activeElement===x));
+  assert.equal(await el('#input-error').innerText(),'');
+  await el('#mode').selectOption('ai');
+  await page.context().route('https://**/*',r=>r.abort());
+  await press(submit);
+  await page.getByText(/Local AI (stopped|could not run)/).waitFor();
   assert.match(await out.inputValue(),/10\.000/);
   await page.reload();await press('#undo');
   assert.equal(await download('#save-job'),'Edited caption');
