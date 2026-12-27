@@ -13,7 +13,7 @@ function showMode(){
  brief.placeholder=budget?'Kaos sampel | 3 | 95000\nPackaging | 3 | 12000':'Describe the project, audience, required output and constraints. Untuk hasil AI bebas, pilih Local AI.';
  run.textContent=ai?'START OPTIONAL LOCAL AI ↗':budget?'CALCULATE BUDGET ↗':'CREATE REPORT ↗';
 }
-mode.onchange=()=>{showMode();save()};
+mode.onchange=()=>{brief.setCustomValidity('');showMode();save()};
 
 const undo=document.querySelector('#undo'),storage=document.querySelector('#work-storage');
 let previous=null;
@@ -73,8 +73,8 @@ form.addEventListener('submit',event=>{
  try{
   worker=new Worker(new URL('./work-worker.mjs',import.meta.url),{type:'module'});
   armWatchdog();deadline=setTimeout(()=>finish('Four-minute limit reached. Local AI stopped; completed output is available below. Use an instant mode for immediate results.'),240000);
-  worker.onerror=()=>finish('Local AI could not run. The model host, memory or browser may be unavailable. Choose an instant report; existing output is retained.');
   const current=worker;
+  worker.onerror=()=>current===worker&&finish('Local AI could not run. The model host, memory or browser may be unavailable. Choose an instant report; existing output is retained.');
   worker.onmessage=({data:e})=>{
    if(current!==worker)return;
    if(e.stage==='done'){finish(newNotes?'Complete. AI draft ready; review before use.':'Model returned no text. Try an instant report.');return;}

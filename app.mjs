@@ -253,7 +253,7 @@ for(const p of PLACES){
 }
 renderUI();
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-let cycles=0;
+let cycles=0,lastActivity=null;
 setInterval(()=>{
   if(document.hidden)return;
   if(world.speed){
@@ -261,7 +261,8 @@ setInterval(()=>{
     if(++cycles%5===0||world.log[0]!==$('#log li')?.textContent)persist();
   }
   if(!reduced.matches&&world.speed)frame+=5;
-  if(world.speed||activity)renderUI();
+  if(world.speed||activity||lastActivity!==activity)renderUI();
+  lastActivity=activity;
 },1000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)persist()});
 window.addEventListener('pagehide',persist);
