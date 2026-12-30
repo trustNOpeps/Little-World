@@ -1,0 +1,11 @@
+.env
+.env.*
+*.pem
+*.key
+node_modules/
+*.zip
+*.log
+*.patch
+Pixel-World-*.json
+playwright-report/
+test-results/

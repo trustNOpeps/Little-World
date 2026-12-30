@@ -1,27 +1,15 @@
-# Little World
+# Pixel World
 
-A pixel office by haammkaki with nine selectable coworkers and local work reports.
+[Open the studio](https://trustnopeps.github.io/trustNOpeps/apps/little-world/)
 
-[Open the office](https://trustnopeps.github.io/trustNOpeps/apps/little-world/)
+Select one of nine workstations to create a task. Nova routes work by keyword. Ledger calculates budgets with whole-rupiah prices. Review, revise, approve and pass a result on to a teammate. The interface is in Indonesian.
 
-## Features
+**Try it:** Panduan → Coba contoh anggaran → Masukkan ke antrean → Jalankan → Jalankan lokal. The two example entries total Rp540,000.
 
-Nine named crew members share one state model, directory and canvas. Each can be selected and sent to a desk. Older three-person saves migrate while retaining progress. Office visits remain scripted simulations.
+The standalone index.html needs no account, server or network access. All outputs come from local templates and calculations. Data stays in this browser and origin. Use project settings to export JSON before clearing site data. Import creates a separate copy. Do not include secrets. This version uses its own storage and leaves earlier office data untouched.
 
-Work Orders defaults to instant structured briefs and checklists. Caption mode supplies editable starters, and budget mode calculates whole-rupiah line items. These modes do not use a language model. Reports can be read, downloaded as Markdown and restored after a reload.
+## Development
 
-Optional Local AI is experimental. It downloads a third-party language model and uses device memory and CPU. A 45-second inactivity watchdog and four-minute overall limit prevent indefinite loading; Stop terminates the worker. Existing reports remain downloadable if AI fails. Successful inference is device/network dependent and is not claimed by the deterministic tests.
+Use Node.js 24. Edit src/ and rebuild the standalone page with `node build.mjs`. Run `node --test tests/core.mjs`. With Playwright and Chromium available, run `node tests/e2e.cjs`. Set PW_EXE if Chromium is installed separately. Tests use isolated browser contexts and an ephemeral loopback server.
 
-The Sales Desk interface has been removed. Previously stored sales data is not erased. Its old source file remains for compatibility/history, but is not imported by the app.
-
-## Run and verify
-
-Serve the portfolio at its normal `/trustNOpeps/apps/little-world/` path, or open the deployed demo. This source is mirrored into the main portfolio and uses its relative project links.
-
-```sh
-node --test core.test.mjs
-node --check app.mjs
-node --check work.mjs
-```
-
-Tests cover all nine crew, save migration, pause, template outputs and budget validation. No external actions, sales or payments are performed.
+The portfolio path is retained for existing bookmarks.
