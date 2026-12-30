@@ -1,0 +1,26 @@
+# Local credentials and configuration
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+*.local
+*.local.*
+# Private runtime and notes
+/hq/server*.mjs
+/hq/SERVER.md
+/private/
+/.local/
+/AGENTS.md
+/.codex/
+/.agents/
+# Local exports and build artifacts
+Boris-*.json
+*.zip
+*.patch
+*.log
+node_modules/
+coverage/
+.DS_Store
+Thumbs.db

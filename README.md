@@ -1,27 +1,19 @@
-# Little World
+# Little World · Boris HQ
 
-A pixel office by haammkaki with nine selectable coworkers and local work reports.
+A local-first pixel office with nine selectable teammates. Organize tasks, review drafts and pass approved work to another role. The interface is in Indonesian.
 
-[Open the office](https://trustnopeps.github.io/trustNOpeps/apps/little-world/)
+## Run
 
-## Features
+Serve the repository with a static HTTP server, for example `python -m http.server 8000 --bind 127.0.0.1`, and open http://127.0.0.1:8000/. The original office remains available at [Little World Classic](classic.html).
 
-Nine named crew members share one state model, directory and canvas. Each can be selected and sent to a desk. Older three-person saves migrate while retaining progress. Office visits remain scripted simulations.
+## Try it
 
-Work Orders defaults to instant structured briefs and checklists. Caption mode supplies editable starters, and budget mode calculates whole-rupiah line items. These modes do not use a language model. Reports can be read, downloaded as Markdown and restored after a reload.
+- Choose a desk or use the team directory. Open **Tugas → Bagi tugas dengan Boris** to assign up to 12 lines by keyword. You can edit the assignments before running them.
+- Select Ledger and enter `Meja | 2 | 150000` and `Kursi | 3 | 80000` on separate lines. The expected total is Rp540,000.
+- Review the draft, approve it, then select **Teruskan** to pass it to another role.
 
-Optional Local AI is experimental. It downloads a third-party language model and uses device memory and CPU. A 45-second inactivity watchdog and four-minute overall limit prevent indefinite loading; Stop terminates the worker. Existing reports remain downloadable if AI fails. Successful inference is device/network dependent and is not claimed by the deterministic tests.
+HQ uses deterministic templates and calculations. It makes no model calls. Classic retains its separate optional model download. Project data stays in browser storage. Export a JSON backup before clearing site data. Keep private information out of demos and backups.
 
-The Sales Desk interface has been removed. Previously stored sales data is not erased. Its old source file remains for compatibility/history, but is not imported by the app.
+## Tests
 
-## Run and verify
-
-Serve the portfolio at its normal `/trustNOpeps/apps/little-world/` path, or open the deployed demo. This source is mirrored into the main portfolio and uses its relative project links.
-
-```sh
-node --test core.test.mjs
-node --check app.mjs
-node --check work.mjs
-```
-
-Tests cover all nine crew, save migration, pause, template outputs and budget validation. No external actions, sales or payments are performed.
+Run `node --test core.test.mjs hq/engine.test.mjs` with Node.js 24. Interaction tests use simulated DOM and canvas objects.
